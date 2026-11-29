@@ -20,7 +20,7 @@ app.add_middleware(
 
 
 class SpeechRequest(BaseModel):
-    model: str = "edge"
+    model: str = "tts-1"
     input: str
     voice: str = "es-MX-DaliaNeural"
 
