@@ -59,12 +59,6 @@ async def voices():
 @app.post("/v1/audio/speech")
 async def speech(req: SpeechRequest):
 
-    if req.model != "edge":
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported model: {req.model}"
-        )
-
     tmp_path = None
 
     try:
