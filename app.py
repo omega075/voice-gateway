@@ -4,12 +4,29 @@ from pydantic import BaseModel
 import edge_tts
 import tempfile
 import os
+import uuid
+import boto3
 
+from botocore.client import Config
+
+S3_BUCKET = os.getenv("S3_BUCKET")
+S3_ENDPOINT = os.getenv("S3_ENDPOINT")
+S3_ACCESS_KEY = os.getenv("S3_ACCESS_KEY")
+S3_SECRET_KEY = os.getenv("S3_SECRET_KEY")
 app = FastAPI(
     title="Voice Gateway",
     version="0.1.0"
 )
 
+s3 = boto3.client(
+    "s3",
+    endpoint_url=S3_ENDPOINT,
+    aws_access_key_id=S3_ACCESS_KEY,
+    aws_secret_access_key=S3_SECRET_KEY,
+    config=Config(
+        signature_version="s3v4"
+    ),
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -75,7 +92,16 @@ async def speech(req: SpeechRequest):
         )
 
         await comm.save(tmp_path)
+        
+object_name = (
+    f"audio/{uuid.uuid4()}.mp3"
+)
 
+s3.upload_file(
+    tmp_path,
+    S3_BUCKET,
+    object_name,
+)
         with open(tmp_path, "rb") as f:
             audio = f.read()
 
