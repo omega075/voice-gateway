@@ -93,15 +93,15 @@ async def speech(req: SpeechRequest):
 
         await comm.save(tmp_path)
         
-object_name = (
-    f"audio/{uuid.uuid4()}.mp3"
-)
+        object_name = (
+        f"audio/{uuid.uuid4()}.mp3"
+        )
 
-s3.upload_file(
-    tmp_path,
-    S3_BUCKET,
-    object_name,
-)
+        s3.upload_file(
+            tmp_path,
+            S3_BUCKET,
+            object_name,
+      )
         with open(tmp_path, "rb") as f:
             audio = f.read()
 
