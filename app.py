@@ -103,7 +103,12 @@ async def voices():
 
 @app.post("/v1/audio/speech")
 async def speech(req: SpeechRequest):
-
+    
+if req.model != "tts-1":
+    raise HTTPException(
+        status_code=404,
+        detail="Model not found"
+    )
     tmp_path = None
 
     try:
