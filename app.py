@@ -127,6 +127,12 @@ async def speech(req: SpeechRequest):
         )
 
     except Exception as e:
+
+        print(
+            f"[ERROR] {type(e).__name__}: {e}",
+    flush=True,
+        )
+        
         raise HTTPException(
             status_code=500,
             detail=str(e)
