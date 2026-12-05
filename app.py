@@ -57,6 +57,19 @@ async def health():
     }
 
 
+@app.get("/v1/models")
+async def models():
+    return {
+        "object": "list",
+        "data": [
+            {
+                "id": "tts-1",
+                "object": "model",
+                "owned_by": "voice-gateway",
+            }
+        ],
+    }
+
 @app.get("/v1/audio/voices")
 async def voices():
     voice_list = await edge_tts.list_voices()
