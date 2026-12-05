@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Response, HTTPException
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import edge_tts
@@ -47,7 +48,35 @@ class SpeechRequest(BaseModel):
     input: str
     voice: str = "es-MX-DaliaNeural"
 
+@app.get("/home", response_class=HTMLResponse)
+async def home():
+    return """
+    <html>
+        <head>
+            <title>Voice Gateway</title>
+        </head>
+        <body>
+            <h1>🎙️ Voice Gateway</h1>
 
+            <p>Status: running</p>
+
+            <ul>
+                <li><a href="/health">Health</a></li>
+                <li><a href="/api">API Info</a></li>
+                <li><a href="/v1/models">Models</a></li>
+                <li><a href="/v1/audio/voices">Voices</a></li>
+                <li><a href="/docs">Swagger Docs</a></li>
+            </ul>
+        </body>
+    </html>
+    """
+
+
+@app.get("/")
+async def root():
+    return {
+        ...
+    }
 @app.get("/")
 async def root():
     return {
