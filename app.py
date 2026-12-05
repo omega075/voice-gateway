@@ -155,15 +155,15 @@ async def speech(req: SpeechRequest):
             tmp_path
         )
 
-       log(
-       f"[R2] Uploaded {object_name} "
-       f"({file_size} bytes)"
+        log(
+           f"[R2] Uploaded {object_name} "
+           f"({file_size} bytes)"
 )
  
         with open(tmp_path, "rb") as f:
             audio = f.read()
             
-       log(
+        log(
     f"[TTS] Completed {object_name}"
 )
         return Response(
@@ -173,8 +173,8 @@ async def speech(req: SpeechRequest):
 
     except Exception as e:
 
-    log(
-        f"[ERROR] {type(e).__name__}: {e}"
+        log(
+            f"[ERROR] {type(e).__name__}: {e}"
     )
         
         raise HTTPException(
