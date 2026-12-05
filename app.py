@@ -120,7 +120,11 @@ async def speech(req: SpeechRequest):
  
         with open(tmp_path, "rb") as f:
             audio = f.read()
-
+            
+        print(
+            f"[TTS] Completed {object_name}",
+            flush=True,
+        )
         return Response(
             content=audio,
             media_type="audio/mpeg"
