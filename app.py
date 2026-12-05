@@ -7,6 +7,7 @@ import tempfile
 import os
 import uuid
 import boto3
+import re
 
 from datetime import datetime, UTC
 from botocore.client import Config
@@ -162,9 +163,26 @@ async def speech_stream(req: SpeechRequest):
     )
 
     async def audio_generator():
+        
+        clean_text = req.input
+
+        # Eliminar acciones de rol
+        clean_text = re.sub(r'\*[^*]+\*', ' ', clean_text)
+        clean_text = re.sub(r'\[[^\]]+\]', ' ', clean_text)
+        clean_text = re.sub(r'/[^/]+/', ' ', clean_text)
+
+        # Eliminar comillas
+        clean_text = clean_text.replace('"', '')
+        clean_text = clean_text.replace("'", '')
+
+        # Normalizar espacios
+        clean_text = re.sub(r'\s+', ' ', clean_text).strip()
+
+        log(f"[RAW] {req.input}")
+        log(f"[CLEAN] {clean_text}")
 
         communicate = edge_tts.Communicate(
-            text=req.input,
+            text=clean_text,
             voice=req.voice
         )
 
@@ -222,14 +240,14 @@ async def speech(req: SpeechRequest):
         log(
            f"[R2] Uploaded {object_name} "
            f"({file_size} bytes)"
-)
+        )
  
         with open(tmp_path, "rb") as f:
             audio = f.read()
             
         log(
     f"[TTS] Completed {object_name}"
-)
+    )
         return Response(
             content=audio,
             media_type="audio/mpeg"
