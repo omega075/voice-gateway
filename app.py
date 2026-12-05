@@ -16,7 +16,7 @@ S3_ACCESS_KEY = os.getenv("S3_ACCESS_KEY")
 S3_SECRET_KEY = os.getenv("S3_SECRET_KEY")
 
 def log(message: str):
-    print(f"{datetime.now(UTC).isoformat()} {message",
+    print(f"{datetime.now(UTC).isoformat()} {message}",
         flush=True,
     )
 app = FastAPI(
