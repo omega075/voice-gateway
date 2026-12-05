@@ -79,7 +79,12 @@ async def speech(req: SpeechRequest):
     tmp_path = None
 
     try:
-
+        
+        print(
+            f"[TTS] Voice={req.voice}",
+            flush=True,
+        )
+        
         with tempfile.NamedTemporaryFile(
             suffix=".mp3",
             delete=False
