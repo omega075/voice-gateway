@@ -153,25 +153,19 @@ async def voices():
 
 @app.post("/v1/audio/speech")
 async def speech(req: SpeechRequest):
-    
-    if req.model != "tts-1":
 
-        log(
-            f"[MODEL] Unsupported model={req.model}"
-)
-    raise HTTPException(
-        status_code=404,
-        detail="Model not found"
+    log(
+        f"[REQUEST] model={req.model}"
     )
+
     tmp_path = None
 
     try:
-        
+
         log(
-             f"[TTS] Voice={req.voice}"
+            f"[TTS] Voice={req.voice}"
         )
-       
-        
+
         with tempfile.NamedTemporaryFile(
             suffix=".mp3",
             delete=False
