@@ -69,6 +69,21 @@ async def models():
             }
         ],
     }
+@app.get("/v1/models/{model_id}")
+async def model(model_id: str):
+
+    if model_id != "tts-1":
+        raise HTTPException(
+            status_code=404,
+            detail="Model not found"
+        )
+
+    return {
+        "id": "tts-1",
+        "object": "model",
+        "owned_by": "voice-gateway",
+    }
+
 
 @app.get("/v1/audio/voices")
 async def voices():
