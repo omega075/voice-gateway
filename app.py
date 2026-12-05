@@ -112,8 +112,8 @@ async def speech(req: SpeechRequest):
     
     if req.model != "tts-1":
 
-   log(
-    f"[MODEL] Unsupported model={req.model}"
+        log(
+            f"[MODEL] Unsupported model={req.model}"
 )
     raise HTTPException(
         status_code=404,
