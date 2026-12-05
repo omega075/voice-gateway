@@ -52,7 +52,23 @@ class SpeechRequest(BaseModel):
 async def root():
     return {
         "name": "Voice Gateway",
-        "status": "running"
+        "status": "running",
+        "version": "0.1.0",
+        "provider": "edge-tts",
+        "models": [
+            "tts-1"
+        ],
+        "endpoints": {
+            "health": "/health",
+            "models": "/v1/models",
+            "voices": "/v1/audio/voices",
+            "speech": {
+                "method": "POST",
+                "path": "/v1/audio/speech"
+                 },
+                "docs": "/docs"
+}
+                }
     }
 
 
