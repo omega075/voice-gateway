@@ -105,6 +105,11 @@ async def voices():
 async def speech(req: SpeechRequest):
     
 if req.model != "tts-1":
+
+    print(
+    f"[MODEL] Unsupported model={req.model}",
+    flush=True,
+)
     raise HTTPException(
         status_code=404,
         detail="Model not found"
