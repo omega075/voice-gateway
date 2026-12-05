@@ -7,12 +7,18 @@ import os
 import uuid
 import boto3
 
+from datetime import datetime, UTC
 from botocore.client import Config
 
 S3_BUCKET = os.getenv("S3_BUCKET")
 S3_ENDPOINT = os.getenv("S3_ENDPOINT")
 S3_ACCESS_KEY = os.getenv("S3_ACCESS_KEY")
 S3_SECRET_KEY = os.getenv("S3_SECRET_KEY")
+
+def log(message: str):
+    print(f"{datetime.now(UTC).isoformat()} {message",
+        flush=True,
+    )
 app = FastAPI(
     title="Voice Gateway",
     version="0.1.0"
@@ -104,11 +110,10 @@ async def voices():
 @app.post("/v1/audio/speech")
 async def speech(req: SpeechRequest):
     
-if req.model != "tts-1":
+    if req.model != "tts-1":
 
-    print(
-    f"[MODEL] Unsupported model={req.model}",
-    flush=True,
+   log(
+    f"[MODEL] Unsupported model={req.model}"
 )
     raise HTTPException(
         status_code=404,
@@ -118,10 +123,10 @@ if req.model != "tts-1":
 
     try:
         
-        print(
-            f"[TTS] Voice={req.voice}",
-            flush=True,
+        log(
+             f"[TTS] Voice={req.voice}"
         )
+       
         
         with tempfile.NamedTemporaryFile(
             suffix=".mp3",
@@ -150,19 +155,17 @@ if req.model != "tts-1":
             tmp_path
         )
 
-        print(
-            f"[R2] Uploaded {object_name} "
-            f"({file_size} bytes)",
-            flush=True,
-        )
+       log(
+       f"[R2] Uploaded {object_name} "
+       f"({file_size} bytes)"
+)
  
         with open(tmp_path, "rb") as f:
             audio = f.read()
             
-        print(
-            f"[TTS] Completed {object_name}",
-            flush=True,
-        )
+       log(
+    f"[TTS] Completed {object_name}"
+)
         return Response(
             content=audio,
             media_type="audio/mpeg"
@@ -170,10 +173,9 @@ if req.model != "tts-1":
 
     except Exception as e:
 
-        print(
-            f"[ERROR] {type(e).__name__}: {e}",
-    flush=True,
-        )
+    log(
+        f"[ERROR] {type(e).__name__}: {e}"
+    )
         
         raise HTTPException(
             status_code=500,
