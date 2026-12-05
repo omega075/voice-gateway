@@ -69,8 +69,7 @@ async def root():
                 "docs": "/docs"
 }
                 }
-    }
-
+    
 
 @app.get("/health")
 async def health():
