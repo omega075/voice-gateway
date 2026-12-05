@@ -1,5 +1,4 @@
-from fastapi import FastAPI, Response, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import edge_tts
@@ -150,7 +149,33 @@ async def voices():
         ]
     }
 
+@app.post("/v1/audio/speech/stream")
+async def speech_stream(req: SpeechRequest):
 
+    log(
+        f"[STREAM] model={req.model}"
+    )
+
+    log(
+        f"[STREAM] voice={req.voice}"
+    )
+
+    async def audio_generator():
+
+        communicate = edge_tts.Communicate(
+            text=req.input,
+            voice=req.voice
+        )
+
+        async for chunk in communicate.stream():
+
+            if chunk["type"] == "audio":
+                yield chunk["data"]
+
+    return StreamingResponse(
+        audio_generator(),
+        media_type="audio/mpeg"
+    )
 @app.post("/v1/audio/speech")
 async def speech(req: SpeechRequest):
 
