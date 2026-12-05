@@ -181,6 +181,19 @@ async def speech_stream(req: SpeechRequest):
         log(f"[RAW] {req.input}")
         log(f"[CLEAN] {clean_text}")
 
+        clean_text = req.input
+
+        clean_text = re.sub(r'\*[^*]+\*', ' ', clean_text)
+        clean_text = re.sub(r'\[[^\]]+\]', ' ', clean_text)
+        clean_text = re.sub(r'/[^/]+/', ' ', clean_text)
+
+        clean_text = clean_text.replace('"', '')
+        clean_text = clean_text.replace("'", '')
+
+        clean_text = re.sub(r'\s+', ' ', clean_text).strip()
+
+        log(f"[RAW] {req.input}")
+        log(f"[CLEAN] {clean_text}")     
         communicate = edge_tts.Communicate(
             text=clean_text,
             voice=req.voice
@@ -217,7 +230,7 @@ async def speech(req: SpeechRequest):
             tmp_path = tmp.name
 
         comm = edge_tts.Communicate(
-            text=req.input,
+            text=clean_text,
             voice=req.voice
         )
 
