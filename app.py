@@ -107,6 +107,17 @@ async def speech(req: SpeechRequest):
             S3_BUCKET,
             object_name,
       )
+
+        file_size = os.path.getsize(
+            tmp_path
+        )
+
+        print(
+            f"[R2] Uploaded {object_name} "
+            f"({file_size} bytes)",
+            flush=True,
+        )
+ 
         with open(tmp_path, "rb") as f:
             audio = f.read()
 
