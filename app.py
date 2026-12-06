@@ -250,11 +250,11 @@ async def speech(req: SpeechRequest):
                 comm = edge_tts.Communicate(
                     text=clean_text,
                     voice=req.voice
-               )
+                )
 
-               await comm.save(tmp_path)
+                await comm.save(tmp_path)
 
-           elif req.model == "tts-piper":
+            elif req.model == "tts-piper":
 
                log(
                    f"[PIPER] Forwarding voice={req.voice}"
@@ -262,13 +262,13 @@ async def speech(req: SpeechRequest):
 
                async with httpx.AsyncClient(timeout=120) as client:
 
-                                      response = await client.post(
-                                          f"{PIPER_URL}/v1/audio/speech",
-                                          json={
-                                              "model": "tts-1",
-                                              "voice": req.voice,
-                                              "input": clean_text,
-                                          },
+                    response = await client.post(
+                        f"{PIPER_URL}/v1/audio/speech",
+                        json={
+                            "model": "tts-1",
+                            "voice": req.voice,
+                            "input": clean_text,
+                        },
                 )
 
                 response.raise_for_status()
