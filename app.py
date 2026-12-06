@@ -245,7 +245,7 @@ async def speech(req: SpeechRequest):
         ) as tmp:
             tmp_path = tmp.name
             
-            if req.model == "tts-edge":
+                   if req.model == "tts-edge":
 
                 comm = edge_tts.Communicate(
                     text=clean_text,
@@ -276,7 +276,7 @@ async def speech(req: SpeechRequest):
                 with open(tmp_path, "wb") as f:
                     f.write(response.content)
 
-        else:
+                 else:
 
             raise HTTPException(
                 status_code=400,
