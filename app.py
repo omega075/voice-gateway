@@ -245,7 +245,7 @@ async def speech(req: SpeechRequest):
         ) as tmp:
             tmp_path = tmp.name
             
-                    if req.model == "tts-edge":
+                               if req.model == "tts-edge":
 
                 comm = edge_tts.Communicate(
                     text=clean_text,
@@ -254,34 +254,34 @@ async def speech(req: SpeechRequest):
 
                 await comm.save(tmp_path)
 
-                    elif req.model == "tts-piper":
+            elif req.model == "tts-piper":
 
-            log(
-                f"[PIPER] Forwarding voice={req.voice}"
-            )
-
-            async with httpx.AsyncClient(timeout=120) as client:
-
-                response = await client.post(
-                    f"{PIPER_URL}/v1/audio/speech",
-                    json={
-                        "model": "tts-1",
-                        "voice": req.voice,
-                        "input": clean_text,
-                    },
+                log(
+                    f"[PIPER] Forwarding voice={req.voice}"
                 )
 
-                response.raise_for_status()
+                async with httpx.AsyncClient(timeout=120) as client:
 
-                with open(tmp_path, "wb") as f:
-                    f.write(response.content)
+                    response = await client.post(
+                        f"{PIPER_URL}/v1/audio/speech",
+                        json={
+                            "model": "tts-1",
+                            "voice": req.voice,
+                            "input": clean_text,
+                        },
+                    )
 
-                 else:
+                    response.raise_for_status()
 
-            raise HTTPException(
-                status_code=400,
-                detail=f"Unsupported model: {req.model}"
-            )
+                    with open(tmp_path, "wb") as f:
+                        f.write(response.content)
+
+            else:
+
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Unsupported model: {req.model}"
+                )
             )        
         object_name = (
         f"audio/{uuid.uuid4()}.mp3"
