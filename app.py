@@ -260,7 +260,7 @@ async def speech(req: SpeechRequest):
                     response = await client.post(
                         f"{PIPER_URL}/v1/audio/speech",
                         headers={
-                            "Authorization": f"Bearer {sk-RtYOMIjhQmTDKMLqzNte3P4U9rSWiBWuVUFSmqff}"
+                            "Authorization": f"Bearer {PIPER_API_KEY}"
                         },
                         json={
                             "model": "tts-1",
