@@ -262,6 +262,7 @@ async def speech(req: SpeechRequest):
 
                 async with httpx.AsyncClient(timeout=120) as client:
 
+                    log(f"[PIPER_URL] {PIPER_URL}")
                     response = await client.post(
                         f"{PIPER_URL}/v1/audio/speech",
                         json={
