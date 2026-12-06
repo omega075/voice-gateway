@@ -20,6 +20,10 @@ S3_SECRET_KEY = os.getenv("S3_SECRET_KEY")
 PIPER_URL = os.getenv("PIPER_URL")
 PIPER_API_KEY = os.getenv("PIPER_API_KEY")
 
+PIPER_VOICE_MAP = {
+    "es-PR-KarinaNeural": "es_MX-claude-high",
+    "es-PR-VictorNeural": "es_MX-ald-medium",
+}
 def log(message: str):
     print(f"{datetime.now(UTC).isoformat()} {message}",
         flush=True,
@@ -265,7 +269,11 @@ async def speech(req: SpeechRequest):
                         },
                         json={
                             "model": "tts-1",
-                            "voice": req.voice,
+                            "voice": PIPER_VOICE_MAP.get(
+                             req.voice,
+                            "es_MX-claude-high"
+                            ),
+
                             "input": clean_text,
                        },
                     )
