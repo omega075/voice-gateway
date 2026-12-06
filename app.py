@@ -23,6 +23,8 @@ PIPER_API_KEY = os.getenv("PIPER_API_KEY")
 PIPER_VOICE_MAP = {
     "es-PR-KarinaNeural": "es_MX-claude-high",
     "es-PR-VictorNeural": "es_MX-ald-medium",
+    "es-ES-ElviraNeural": "es_ES-davefx-medium",
+    "es-AR-ElenaNeural": "es_AR-daniela-high",
 }
 def log(message: str):
     print(f"{datetime.now(UTC).isoformat()} {message}",
