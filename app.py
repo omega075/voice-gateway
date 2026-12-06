@@ -224,6 +224,16 @@ async def speech(req: SpeechRequest):
         )
 
         clean_text = req.input
+
+        # Eliminar encabezados markdown
+        clean_text = re.sub(r'#+\s*', '', clean_text)
+
+        # Eliminar asteriscos markdown
+        clean_text = clean_text.replace('*', '')
+
+        # Eliminar listas numeradas
+        clean_text = re.sub(r'\d+\.\s*', '', clean_text)
+        
         log(f"[RAW] {req.input}")
         log(f"[CLEAN] {clean_text}")
         
