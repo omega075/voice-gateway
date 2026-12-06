@@ -221,6 +221,7 @@ async def speech(req: SpeechRequest):
 
         log(
             f"[TTS] Voice={req.voice}"
+            log("######### FILTER V2 ACTIVE #########")
             clean_text = req.input
 
             # Eliminar acciones de rol
