@@ -244,45 +244,44 @@ async def speech(req: SpeechRequest):
             delete=False
         ) as tmp:
             tmp_path = tmp.name
-            if req.model == "tts-edge":
+            
+                if req.model == "tts-edge":
 
-               comm = edge_tts.Communicate(
-                   text=clean_text,
-                   voice=req.voice
-               )
+            comm = edge_tts.Communicate(
+                text=clean_text,
+                voice=req.voice
+            )
 
-               await comm.save(tmp_path)
+            await comm.save(tmp_path)
 
-          elif req.model == "tts-piper":
+        elif req.model == "tts-piper":
 
-               log(
-                   f"[PIPER] Forwarding voice={req.voice}"
-               )
+            log(
+                f"[PIPER] Forwarding voice={req.voice}"
+            )
 
-               async with
-           httpx.AsyncClient(timeout=120) as client:
+            async with httpx.AsyncClient(timeout=120) as client:
 
-                    response = await client.post(
-                        f"{PIPER_URL}/v1/audio/speech",
-                        json={
-                            "model": "tts-1",
-                            "voice": req.voice,
-                            "input": clean_text,
-                        },
-                    )
+                response = await client.post(
+                    f"{PIPER_URL}/v1/audio/speech",
+                    json={
+                        "model": "tts-1",
+                        "voice": req.voice,
+                        "input": clean_text,
+                    },
+                )
 
-                    response.raise_for_status()
+                response.raise_for_status()
 
-                    with open(tmp_path, "wb") as f:
-                      f.write(response.content)
+                with open(tmp_path, "wb") as f:
+                    f.write(response.content)
 
-else:
+        else:
 
-    raise HTTPException(
-        status_code=400,
-        detail=f"Unsupported model: {req.model}"
-    )
-        
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported model: {req.model}"
+            )        
         object_name = (
         f"audio/{uuid.uuid4()}.mp3"
         )
