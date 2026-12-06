@@ -282,7 +282,7 @@ async def speech(req: SpeechRequest):
                     status_code=400,
                     detail=f"Unsupported model: {req.model}"
                 )
-            )        
+                   
         object_name = (
         f"audio/{uuid.uuid4()}.mp3"
         )
