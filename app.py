@@ -8,6 +8,7 @@ import os
 import uuid
 import boto3
 import re
+import httpx
 
 from datetime import datetime, UTC
 from botocore.client import Config
@@ -16,6 +17,7 @@ S3_BUCKET = os.getenv("S3_BUCKET")
 S3_ENDPOINT = os.getenv("S3_ENDPOINT")
 S3_ACCESS_KEY = os.getenv("S3_ACCESS_KEY")
 S3_SECRET_KEY = os.getenv("S3_SECRET_KEY")
+PIPER_URL = os.getenv("PIPER_URL")
 
 def log(message: str):
     print(f"{datetime.now(UTC).isoformat()} {message}",
@@ -242,7 +244,44 @@ async def speech(req: SpeechRequest):
             delete=False
         ) as tmp:
             tmp_path = tmp.name
+if req.model == "tts-edge":
 
+    comm = edge_tts.Communicate(
+        text=clean_text,
+        voice=req.voice
+    )
+
+    await comm.save(tmp_path)
+
+elif req.model == "tts-piper":
+
+    log(
+        f"[PIPER] Forwarding voice={req.voice}"
+    )
+
+    async with httpx.AsyncClient(timeout=120) as client:
+
+        response = await client.post(
+            f"{PIPER_URL}/v1/audio/speech",
+            json={
+                "model": "tts-1",
+                "voice": req.voice,
+                "input": clean_text,
+            },
+        )
+
+        response.raise_for_status()
+
+        with open(tmp_path, "wb") as f:
+            f.write(response.content)
+
+else:
+
+    raise HTTPException(
+        status_code=400,
+        detail=f"Unsupported model: {req.model}"
+    )
+        
         comm = edge_tts.Communicate(
             text=clean_text,
             voice=req.voice
