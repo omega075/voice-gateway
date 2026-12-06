@@ -18,6 +18,7 @@ S3_ENDPOINT = os.getenv("S3_ENDPOINT")
 S3_ACCESS_KEY = os.getenv("S3_ACCESS_KEY")
 S3_SECRET_KEY = os.getenv("S3_SECRET_KEY")
 PIPER_URL = os.getenv("PIPER_URL")
+PIPER_API_KEY = os.getenv("PIPER_API_KEY")
 
 def log(message: str):
     print(f"{datetime.now(UTC).isoformat()} {message}",
