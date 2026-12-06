@@ -245,7 +245,7 @@ async def speech(req: SpeechRequest):
         ) as tmp:
             tmp_path = tmp.name
             
-            if req.model == "tts-edge":
+            if req.model in ["tts-edge", "tts-1"]:
 
                 comm = edge_tts.Communicate(
                     text=clean_text,
