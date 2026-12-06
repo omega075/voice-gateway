@@ -78,11 +78,6 @@ async def home():
 @app.get("/")
 async def root():
     return {
-        ...
-    }
-@app.get("/")
-async def root():
-    return {
         "name": "Voice Gateway",
         "status": "running",
         "version": "0.1.0",
