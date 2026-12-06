@@ -223,31 +223,7 @@ async def speech(req: SpeechRequest):
             f"[TTS] Voice={req.voice}"
         )
         
-        log("######### FILTER V2 ACTIVE #########")
-        clean_text = req.input
-
-            # Eliminar acciones de rol
-            clean_text = re.sub(r'\*[^*]+\*', ' ', clean_text)
-            clean_text = re.sub(r'\[[^\]]+\]', ' ', clean_text)
-            clean_text = re.sub(r'/[^/]+/', ' ', clean_text)
-
-            # Eliminar encabezados markdown
-            clean_text = re.sub(r'^\s*#+\s*', '', clean_text, flags=re.MULTILINE)
-
-            # Eliminar bullets
-            clean_text = re.sub(r'^\s*\*\s+', '', clean_text, flags=re.MULTILINE)
-            clean_text = re.sub(r'^\s*-\s+', '', clean_text, flags=re.MULTILINE)
-
-            # Eliminar listas numeradas
-            clean_text = re.sub(r'^\s*\d+\.\s+', '', clean_text, flags=re.MULTILINE)
-
-            # Eliminar comillas
-            clean_text = clean_text.replace('"', '')
-            clean_text = clean_text.replace("'", '')
-
-            # Limpiar símbolos sueltos
-            clean_text = clean_text.replace('#', ' ')
-            clean_text = clean_text.replace('*', ' ')
+    
             clean_text = clean_text.replace('_', ' ')
 
            # Normalizar espacios
@@ -255,8 +231,7 @@ async def speech(req: SpeechRequest):
 
            log(f"[RAW] {req.input}")
            log(f"[CLEAN] {clean_text}")
-           )
-
+        
         with tempfile.NamedTemporaryFile(
             suffix=".mp3",
             delete=False
