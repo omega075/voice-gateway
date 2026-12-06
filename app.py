@@ -220,9 +220,11 @@ async def speech(req: SpeechRequest):
     try:
 
         log(
-            f"[TTS] Voice={req.voice}")
-                    log("######### FILTER V2 ACTIVE #########")
-            clean_text = req.input
+            f"[TTS] Voice={req.voice}"
+        )
+        
+        log("######### FILTER V2 ACTIVE #########")
+        clean_text = req.input
 
             # Eliminar acciones de rol
             clean_text = re.sub(r'\*[^*]+\*', ' ', clean_text)
