@@ -29,14 +29,16 @@ model.to(DEVICE)
 print("Silero model loaded successfully")
 
 SPEAKER_MAP = {
-    "0": "0",
-    "1": "1",
-    "2": "2",
-    "3": "3",
-    "es_0": "0",
-    "es_1": "1",
-    "es_2": "2",
-    "es_3": "3",
+    "0": "es_0",
+    "1": "es_1",
+    "2": "es_2",
+    "3": "random",
+
+    "es_0": "es_0",
+    "es_1": "es_1",
+    "es_2": "es_2",
+
+    "random": "random",
 }
 
 
