@@ -20,6 +20,8 @@ S3_SECRET_KEY = os.getenv("S3_SECRET_KEY")
 PIPER_URL = os.getenv("PIPER_URL")
 PIPER_API_KEY = os.getenv("PIPER_API_KEY")
 
+SILERO_URL = os.getenv("SILERO_URL")
+
 PIPER_VOICE_MAP = {
     "es-PR-KarinaNeural": "es_MX-claude-high",
     "es-PR-VictorNeural": "es_MX-ald-medium",
@@ -90,7 +92,12 @@ async def root():
         "version": "0.1.0",
         "provider": "edge-tts",
         "models": [
-            "tts-1"
+            "tts-1",
+            "tts-piper",
+            "silero-0",
+            "silero-1",
+            "silero-2",
+            "silero-3"
         ],
         "endpoints": {
             "health": "/health",
@@ -120,7 +127,32 @@ async def models():
             {
                 "id": "tts-1",
                 "object": "model",
-                "owned_by": "voice-gateway",
+                "owned_by": "edge-tts",
+            },
+            {
+                "id": "tts-piper",
+                "object": "model",
+                "owned_by": "piper",
+            },
+            {
+                "id": "silero-0",
+                "object": "model",
+                "owned_by": "silero",
+            },
+            {
+                "id": "silero-1",
+                "object": "model",
+                "owned_by": "silero",
+            },
+            {
+                "id": "silero-2",
+                "object": "model",
+                "owned_by": "silero",
+            },
+            {
+                "id": "silero-3",
+                "object": "model",
+                "owned_by": "silero",
             }
         ],
     }
