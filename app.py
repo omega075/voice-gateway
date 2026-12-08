@@ -199,6 +199,13 @@ async def voices():
         ]
     }
 
+@app.get("/v1/audio/speech")
+async def speech_get():
+    log("[GET] /v1/audio/speech")
+
+    return {
+        "status": "GET reached"
+    }
 @app.post("/v1/audio/speech/stream")
 async def speech_stream(req: SpeechRequest):
 
