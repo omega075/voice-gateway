@@ -171,7 +171,19 @@ async def model(model_id: str):
         "owned_by": "voice-gateway",
     }
 
+@app.post("/v1/audio/voices")
+async def voices_post():
+    return await voices()
 
+
+@app.post("/")
+async def root_post():
+    return await root()
+
+
+@app.post("/v1")
+async def root_v1_post():
+    return await root()
 @app.get("/v1/audio/voices")
 async def voices():
     voice_list = await edge_tts.list_voices()
