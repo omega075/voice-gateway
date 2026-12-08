@@ -410,9 +410,12 @@ async def speech(req: SpeechRequest):
             media_type = "audio/wav"
 
         return Response(
-            content=audio,
-            media_type=media_type
-        )
+    content=audio,
+    media_type=media_type,
+    headers={
+        "Content-Disposition": "inline; filename=speech.mp3"
+    }
+)
 
     except Exception as e:
 
