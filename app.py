@@ -278,7 +278,7 @@ async def speech(req: SpeechRequest):
             delete=False
         ) as tmp:
             tmp_path = tmp.name
-            
+
             if req.model in ["tts-edge", "tts-1"]:
 
                 comm = edge_tts.Communicate(
@@ -295,7 +295,9 @@ async def speech(req: SpeechRequest):
                 )
 
                 async with httpx.AsyncClient(timeout=120) as client:
+
                     log(f"[PIPER_URL] {PIPER_URL}")
+
                     response = await client.post(
                         f"{PIPER_URL}/v1/audio/speech",
                         headers={
@@ -304,12 +306,45 @@ async def speech(req: SpeechRequest):
                         json={
                             "model": "tts-1",
                             "voice": PIPER_VOICE_MAP.get(
-                             req.voice,
-                            "es_MX-claude-high"
+                                req.voice,
+                                "es_MX-claude-high"
                             ),
-
                             "input": clean_text,
-                       },
+                        },
+                    )
+
+                    response.raise_for_status()
+
+                    with open(tmp_path, "wb") as f:
+                        f.write(response.content)
+
+            elif req.model == "silero":
+
+                speaker_map = {
+                    "silero-0": "es_0",
+                    "silero-1": "es_1",
+                    "silero-2": "es_2",
+                    "silero-3": "random",
+                }
+
+                speaker = speaker_map.get(
+                    req.voice,
+                    "es_0"
+                )
+
+                log(
+                    f"[SILERO] Forwarding speaker={speaker}"
+                )
+
+                async with httpx.AsyncClient(timeout=120) as client:
+
+                    response = await client.post(
+                        f"{SILERO_URL}/synthesize",
+                        json={
+                            "text": clean_text,
+                            "speaker": speaker,
+                            "speed": 1.0,
+                        },
                     )
 
                     response.raise_for_status()
@@ -323,8 +358,9 @@ async def speech(req: SpeechRequest):
                     status_code=400,
                     detail=f"Unsupported model: {req.model}"
                 )
-                   
+                
         object_name = (
+            
         f"audio/{uuid.uuid4()}.mp3"
         )
 
