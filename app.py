@@ -395,17 +395,17 @@ async def speech(req: SpeechRequest):
             audio = f.read()
             
         log(
-    f"[TTS] Completed {object_name}"
-    )
+            f"[TTS] Completed {object_name}"
+        )
         media_type = "audio/mpeg"
 
-if req.model == "silero":
-    media_type = "audio/wav"
+        if req.model == "silero":
+            media_type = "audio/wav"
 
-return Response(
-    content=audio,
-    media_type=media_type
-)
+        return Response(
+            content=audio,
+            media_type=media_type
+        )
 
     except Exception as e:
 
