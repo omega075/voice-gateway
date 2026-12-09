@@ -405,19 +405,20 @@ async def speech(req: SpeechRequest):
             f"[TTS] Completed {object_name}"
         )
         media_type = "audio/mpeg"
-
+        filename = "speech.mp3"
+        
         if req.model == "silero":
             media_type = "audio/wav"
-
+            filename = "speech.wav"
+            
         return Response(
-    content=audio,
-    media_type=media_type,
-    headers={
-        "Content-Disposition": "inline; filename=speech.mp3"
-    }
-)
-
-    except Exception as e:
+            content=audio,
+            media_type=media_type,
+            headers={
+            "Content-Disposition": f"inline; filename={filename}"
+            }
+        )
+        except Exception as e:
 
         log(
             f"[ERROR] {type(e).__name__}: {e}"
