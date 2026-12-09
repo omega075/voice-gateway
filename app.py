@@ -422,7 +422,7 @@ async def speech(req: SpeechRequest):
 
         log(
             f"[ERROR] {type(e).__name__}: {e}"
-    )
+       )
         
         raise HTTPException(
             status_code=500,
