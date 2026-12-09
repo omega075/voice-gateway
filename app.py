@@ -387,7 +387,7 @@ async def speech(req: SpeechRequest):
             tmp_path,
             S3_BUCKET,
             object_name,
-      )
+        )
 
         file_size = os.path.getsize(
             tmp_path
@@ -417,12 +417,12 @@ async def speech(req: SpeechRequest):
             headers={
             "Content-Disposition": f"inline; filename={filename}"
             }
-        )
-        except Exception as e:
+    )
+    except Exception as e:
 
         log(
             f"[ERROR] {type(e).__name__}: {e}"
-       )
+        )
         
         raise HTTPException(
             status_code=500,
