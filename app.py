@@ -34,12 +34,69 @@ PIPER_URL = os.getenv("PIPER_URL")
 PIPER_API_KEY = os.getenv("PIPER_API_KEY")
 
 
+# ==========================================
+# PIPER VOICE CONFIGURATION
+# ==========================================
+
 PIPER_VOICE_MAP = {
     "es-PR-KarinaNeural": "es_MX-claude-high",
     "es-PR-VictorNeural": "es_MX-ald-medium",
     "es-ES-ElviraNeural": "es_ES-davefx-medium",
     "es-AR-ElenaNeural": "es_AR-daniela-high",
 }
+
+PIPER_DEFAULT_MODEL = "speaches-ai/piper-es_MX-claude-high"
+PIPER_DEFAULT_VOICE = "claude"
+
+
+def resolve_piper_voice(requested_voice: str):
+
+    # Resolve Edge-compatible aliases
+    piper_voice = PIPER_VOICE_MAP.get(
+        requested_voice,
+        requested_voice,
+    )
+
+    # Default fallback
+    if not piper_voice:
+        piper_voice = "es_MX-claude-high"
+
+    # Accept full Speaches model identifiers
+    if piper_voice.startswith("speaches-ai/piper-"):
+        piper_voice = piper_voice.removeprefix(
+            "speaches-ai/piper-"
+        )
+
+    # Accept short Claude voice
+    if piper_voice == "claude":
+        piper_voice = "es_MX-claude-high"
+
+    # Resolve model and voice
+    if piper_voice == "es_MX-claude-high":
+
+        return (
+            PIPER_DEFAULT_MODEL,
+            PIPER_DEFAULT_VOICE,
+        )
+
+    # Other Piper voices
+    if "-" in piper_voice:
+
+        voice_name = piper_voice.split("-", 1)[1]
+
+        # Remove quality suffix
+        voice_name = voice_name.rsplit("-", 1)[0]
+
+        return (
+            f"speaches-ai/piper-{piper_voice}",
+            voice_name,
+        )
+
+    # Unknown short voice: use default model
+    return (
+        PIPER_DEFAULT_MODEL,
+        piper_voice,
+    )
 
 
 # ==========================================
@@ -352,27 +409,43 @@ async def speech(req: SpeechRequest):
 
         elif req.model == "tts-piper":
 
-            log(
-                f"[PIPER] Forwarding voice={req.voice}"
+            piper_model, piper_voice = resolve_piper_voice(
+                req.voice
             )
+
+            log(
+                f"[PIPER] Model={piper_model}"
+            )
+
+            log(
+                f"[PIPER] Voice={piper_voice}"
+            )
+
+            if not PIPER_URL:
+
+                raise HTTPException(
+                    status_code=503,
+                    detail="Piper service is not configured",
+                )
+
+            headers = {}
+
+            if PIPER_API_KEY:
+
+                headers["Authorization"] = (
+                    f"Bearer {PIPER_API_KEY}"
+                )
 
             async with httpx.AsyncClient(
                 timeout=120
             ) as client:
 
                 response = await client.post(
-                    f"{PIPER_URL}/v1/audio/speech",
-                    headers={
-                        "Authorization": (
-                            f"Bearer {PIPER_API_KEY}"
-                        )
-                    },
+                    f"{PIPER_URL.rstrip('/')}/v1/audio/speech",
+                    headers=headers,
                     json={
-                        "model": "tts-1",
-                        "voice": PIPER_VOICE_MAP.get(
-                            req.voice,
-                            "es_MX-claude-high",
-                        ),
+                        "model": piper_model,
+                        "voice": piper_voice,
                         "input": clean_text,
                     },
                 )
