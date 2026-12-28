@@ -38,64 +38,57 @@ PIPER_API_KEY = os.getenv("PIPER_API_KEY")
 # PIPER VOICE CONFIGURATION
 # ==========================================
 
-PIPER_VOICE_MAP = {
-    "es-PR-KarinaNeural": "es_MX-claude-high",
-    "es-PR-VictorNeural": "es_MX-ald-medium",
-    "es-ES-ElviraNeural": "es_ES-davefx-medium",
-    "es-AR-ElenaNeural": "es_AR-daniela-high",
-}
-
 PIPER_DEFAULT_MODEL = "speaches-ai/piper-es_MX-claude-high"
 PIPER_DEFAULT_VOICE = "claude"
+
+PIPER_VOICE_MAP = {
+    "es-PR-KarinaNeural": (
+        "speaches-ai/piper-es_MX-claude-high",
+        "claude",
+    ),
+    "es-PR-VictorNeural": (
+        "speaches-ai/piper-es_MX-claude-high",
+        "claude",
+    ),
+    "es-ES-ElviraNeural": (
+        "speaches-ai/piper-es_ES-davefx-medium",
+        "davefx",
+    ),
+    "es-AR-ElenaNeural": (
+        "speaches-ai/piper-es_MX-claude-high",
+        "claude",
+    ),
+}
 
 
 def resolve_piper_voice(requested_voice: str):
 
-    # Resolve Edge-compatible aliases
-    piper_voice = PIPER_VOICE_MAP.get(
-        requested_voice,
-        requested_voice,
-    )
+    if requested_voice in PIPER_VOICE_MAP:
+        return PIPER_VOICE_MAP[requested_voice]
 
-    # Default fallback
-    if not piper_voice:
-        piper_voice = "es_MX-claude-high"
-
-    # Accept full Speaches model identifiers
-    if piper_voice.startswith("speaches-ai/piper-"):
-        piper_voice = piper_voice.removeprefix(
-            "speaches-ai/piper-"
-        )
-
-    # Accept short Claude voice
-    if piper_voice == "claude":
-        piper_voice = "es_MX-claude-high"
-
-    # Resolve model and voice
-    if piper_voice == "es_MX-claude-high":
-
+    if requested_voice in [
+        "claude",
+        "es_MX-claude-high",
+        PIPER_DEFAULT_MODEL,
+    ]:
         return (
             PIPER_DEFAULT_MODEL,
             PIPER_DEFAULT_VOICE,
         )
 
-    # Other Piper voices
-    if "-" in piper_voice:
-
-        voice_name = piper_voice.split("-", 1)[1]
-
-        # Remove quality suffix
-        voice_name = voice_name.rsplit("-", 1)[0]
-
+    if requested_voice in [
+        "davefx",
+        "es_ES-davefx-medium",
+        "speaches-ai/piper-es_ES-davefx-medium",
+    ]:
         return (
-            f"speaches-ai/piper-{piper_voice}",
-            voice_name,
+            "speaches-ai/piper-es_ES-davefx-medium",
+            "davefx",
         )
 
-    # Unknown short voice: use default model
     return (
         PIPER_DEFAULT_MODEL,
-        piper_voice,
+        PIPER_DEFAULT_VOICE,
     )
 
 
@@ -116,7 +109,7 @@ def log(message: str):
 
 app = FastAPI(
     title="Voice Gateway",
-    version="0.2.0"
+    version="0.2.1"
 )
 
 app.add_middleware(
@@ -215,7 +208,7 @@ async def root():
     return {
         "name": "Voice Gateway",
         "status": "running",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "provider": "edge-tts",
         "models": [
             "tts-1",
@@ -404,7 +397,7 @@ async def speech(req: SpeechRequest):
             await comm.save(tmp_path)
 
         # ----------------------------------
-        # PIPER
+        # PIPER VIA SPEACHES
         # ----------------------------------
 
         elif req.model == "tts-piper":
@@ -413,13 +406,8 @@ async def speech(req: SpeechRequest):
                 req.voice
             )
 
-            log(
-                f"[PIPER] Model={piper_model}"
-            )
-
-            log(
-                f"[PIPER] Voice={piper_voice}"
-            )
+            log(f"[PIPER] Model={piper_model}")
+            log(f"[PIPER] Voice={piper_voice}")
 
             if not PIPER_URL:
 
@@ -437,7 +425,8 @@ async def speech(req: SpeechRequest):
                 )
 
             async with httpx.AsyncClient(
-                timeout=120
+                timeout=120,
+                trust_env=False,
             ) as client:
 
                 response = await client.post(
@@ -447,6 +436,7 @@ async def speech(req: SpeechRequest):
                         "model": piper_model,
                         "voice": piper_voice,
                         "input": clean_text,
+                        "response_format": "mp3",
                     },
                 )
 
